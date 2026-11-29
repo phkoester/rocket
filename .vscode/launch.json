@@ -6,8 +6,8 @@
     {
       "type": "lldb-dap",
       "request": "launch",
-      "name": "toy (debug)",
-      "program": "${workspaceRoot}/build/debug/src/experimental/toy",
+      "name": "toy (Debug)",
+      "program": "${workspaceRoot}/build/src/experimental/Debug/toy",
       "args": [],
       "env": [],
       "cwd": "${workspaceRoot}",
