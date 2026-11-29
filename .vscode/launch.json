@@ -6,11 +6,22 @@
     {
       "type": "lldb-dap",
       "request": "launch",
-      "name": "toy (Debug)",
+      "name": "Debug toy",
       "program": "${workspaceRoot}/build/src/experimental/Debug/toy",
       "args": [],
       "env": [],
       "cwd": "${workspaceRoot}",
+    },
+    {
+      "type": "cppvsdbg",
+      "request": "launch",
+      "name": "Debug toy.exe",
+      "program": "${workspaceFolder}/build/src/experimental/Debug/toy.exe",
+      "args": [],
+      "environment": [],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopAtEntry": false,
     },
   ]
 }
