@@ -412,7 +412,8 @@ struct CompareConsumerImpl<DataType::MemberRef, T, Cmp> {
       return nameCmp;
     }
 
-    return CompareConsumerImpl<ElemDataType, Elem, Cmp>().consume(lhs.get(lhsInstance), rhs.get(rhsInstance));
+    return CompareConsumerImpl<ElemDataType, Elem, Cmp>().consume(
+      lhs.get(lhsInstance), rhs.get(rhsInstance));
   }
 };
 

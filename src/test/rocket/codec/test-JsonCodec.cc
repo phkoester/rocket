@@ -988,8 +988,8 @@ TEST(MODULE, ProducerInterval) { // NOLINT(*-complexity)
 TEST(MODULE, ProducerDeclared) {
   // Test last one wins
   EXPECT_EQ(
-    (decode<MyStruct>(
-      "  { \"ärger\":  42, \"vec\": [7, 8], \"ökonom\": true, \"übermut\": \"hello\", \"vec\": [1, 2, 3] }   ")),
+    (decode<MyStruct>("  { \"ärger\":  42, \"vec\": [7, 8], \"ökonom\": true, \"übermut\": \"hello\", "
+      "\"vec\": [1, 2, 3] }   ")),
     (MyStruct { 42, true, "hello", { 1, 2, 3 } }));
 
   // Members in a different order

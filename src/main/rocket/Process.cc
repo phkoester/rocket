@@ -133,7 +133,8 @@ localeFromEnvironment(nio::Sink& err) {
   if (auto ret = tryLocale("")) {
     return *ret;
   }
-  rocket::process().warn(err, "cannot use the locale from the environment; using the classic locale instead");
+  rocket::process().warn(err,
+    "cannot use the locale from the environment; using the classic locale instead");
   return locale::classic();
 }
 
@@ -216,7 +217,9 @@ Process::init(
 
   ROCKET_MUTEX_LOCK(processMutex);
 
-  ROCKET_ASSERT(this_thread::get_id() == MAIN_THREAD_ID, "`Process::init` must be called in the main thread");
+  ROCKET_ASSERT(
+    this_thread::get_id() == MAIN_THREAD_ID,
+    "`Process::init` must be called in the main thread");
   ROCKET_ASSERT(not inited_, "process already initialized");
 
   // Set given locale, if any, otherwise the locale from the environment

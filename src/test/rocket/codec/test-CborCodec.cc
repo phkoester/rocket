@@ -112,14 +112,17 @@ testRoundtrip(const T& val) { // NOLINT(*-complexity)
     const auto& error = result.error();
     if constexpr (std::same_as<T, std::u32string> || std::same_as<T, std::u32string_view>) {
       std::string utf8(unicode::ConvertTo<char>::apply(val));
-      ROCKET_FAIL("cannot decode value \"{}\" at position {}: {}\n", utf8, error.position, error.message);
+      ROCKET_FAIL("cannot decode value \"{}\" at position {}: {}\n",
+        utf8, error.position, error.message);
     } else if constexpr (std::same_as<T, char32>) {
-      ROCKET_FAIL("cannot decode value {} at position {}: {}\n", static_cast<u32>(val), error.position, error.message);
+      ROCKET_FAIL("cannot decode value {} at position {}: {}\n",
+        static_cast<u32>(val), error.position, error.message);
     } else if constexpr (not fmt::is_formattable<T>::value) {
-      ROCKET_FAIL(
-        "cannot decode value {} at position {}: {}\n", fmt::streamed(val), error.position, error.message);
+      ROCKET_FAIL("cannot decode value {} at position {}: {}\n",
+        fmt::streamed(val), error.position, error.message);
     } else {
-      ROCKET_FAIL("cannot decode value {} at position {}: {}\n", val, error.position, error.message);
+      ROCKET_FAIL("cannot decode value {} at position {}: {}\n",
+        val, error.position, error.message);
     }
   }
   const T& decodedVal = result.value();
@@ -323,7 +326,10 @@ TEST(MODULE, IntegerDecoding) {
 
 TEST(MODULE, IntegerInvalid) {
   // `expected` only selects the type to decode
-  const auto expectFailure = [](const vector<u8>& cbor, const auto& expected, string_view message, u64 position) {
+  const auto expectFailure = [](
+    const vector<u8>& cbor,
+    const auto& expected,
+    string_view message, u64 position) {
     const auto result = decode<std::remove_cvref_t<decltype(expected)>>(cbor);
     ASSERT_FALSE(result.has_value());
     EXPECT_EQ(result.error().message, message);
@@ -496,7 +502,8 @@ TEST(MODULE, ZonedTime) {
   const auto now = time_point_cast<seconds>(rocket::chrono::now<system_clock>());
   testZonedTime(rocket::chrono::zoned_time(rocket::chrono::locate_zone("UTC"), now));
   testZonedTime(rocket::chrono::zoned_time(rocket::chrono::locate_zone("Europe/Berlin"), now));
-  testZonedTime(rocket::chrono::zoned_time<nanoseconds>(rocket::chrono::current_zone(), rocket::chrono::now<system_clock>()));
+  testZonedTime(rocket::chrono::zoned_time<nanoseconds>(
+    rocket::chrono::current_zone(), rocket::chrono::now<system_clock>()));
 }
 
 TEST(MODULE, Interval) {
