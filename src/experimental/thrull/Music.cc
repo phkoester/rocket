@@ -10,7 +10,6 @@
 #include <cmath>
 #include <numbers>
 #include <random>
-#include <string>
 #include <string_view>
 
 using namespace rocket;
@@ -201,8 +200,12 @@ compose(vector<Note>& notes) {
       const size_t colon = token.find(':');
       ROCKET_ASSERT(colon != string_view::npos, "invalid melody note `{}`", token);
       const i32 pitch = parsePitch(token.substr(0, colon));
-      const string beatsStr(token.substr(colon + 1));
-      const f64 beats = stod(beatsStr);
+      // `from_chars`, unlike `stod`, ignores the locale, which may use a decimal comma
+      const string_view beatsStr = token.substr(colon + 1);
+      f64 beats = 0;
+      const auto [beatsEnd, beatsEc] = from_chars(beatsStr.data(), beatsStr.data() + beatsStr.size(), beats);
+      ROCKET_ASSERT(
+        beatsEc == errc() && beatsEnd == beatsStr.data() + beatsStr.size(), "invalid beats `{}`", beatsStr);
 
       const f64 start = t + pos * beat + 0.015 + jitter(rng) * 0.008;
       const f64 velocity = clamp(0.6 + (pitch - 77) * 0.01 + jitter(rng) * 0.04, 0.3, 0.85);

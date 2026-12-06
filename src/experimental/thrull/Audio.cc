@@ -115,7 +115,7 @@ struct Audio::Impl {
     u32 tail = requestTail.load(memory_order_relaxed);
     while (tail != requestHead.load(memory_order_acquire)) {
       const Request& request = requests[tail % requests.size()];
-      Voice* voice = ranges::find(voices, false, &Voice::active);
+      auto voice = ranges::find(voices, false, &Voice::active);
       if (voice == voices.end()) {
         // Replaces the voice closest to its end
         voice = ranges::max_element(voices, {}, [](const Voice& v) {
