@@ -36,13 +36,14 @@ constexpr int TIMER_INTERVAL = 15;
 
 // `GamePanel` ----------------------------------------------------------------------------------------------
 
-GamePanel::GamePanel(wxWindow* parent) :
+GamePanel::GamePanel(wxWindow* parent, Audio& audio) :
   wxPanel(
     parent,
     wxID_ANY,
     wxDefaultPosition,
     wxDefaultSize,
     wxWANTS_CHARS | wxFULL_REPAINT_ON_RESIZE | wxBORDER_NONE),
+  audio_(audio),
   game_(makeLevel1()),
   timer_(this) {
   SetBackgroundStyle(wxBG_STYLE_PAINT);
@@ -159,6 +160,10 @@ GamePanel::onTimer([[maybe_unused]] wxTimerEvent& ev) {
       game_.update(STEP, input_);
       accumulator_ -= STEP;
     }
+    for (const Sound sound : game_.sounds) {
+      audio_.play(sound);
+    }
+    game_.sounds.clear();
   }
   Refresh(false);
 }

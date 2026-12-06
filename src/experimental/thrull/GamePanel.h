@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "Audio.h"
 #include "Gamepad.h"
 #include "Game.h"
 
@@ -18,7 +19,9 @@ namespace thrull {
 // `GamePanel` ----------------------------------------------------------------------------------------------
 
 struct GamePanel : wxPanel {
-  explicit GamePanel(wxWindow* parent);
+  /// @param parent the parent window
+  /// @param audio plays the sounds of the game. It must outlive the panel's game loop.
+  GamePanel(wxWindow* parent, Audio& audio);
 
   /// Restarts the level.
   void restart();
@@ -62,6 +65,7 @@ private:
   void updateInput();
 
   rocket::f64 accumulator_ = 0;
+  Audio& audio_;
   Game game_;
   Gamepad gamepad_;
   GamepadState gamepadState_;

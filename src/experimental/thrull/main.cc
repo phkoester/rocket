@@ -4,6 +4,7 @@
 // wxWidgets.
 
 #include "GamePanel.h"
+#include "Audio.h"
 
 #include <rocket/Process.h>
 #include <rocket/version.h>
@@ -56,7 +57,8 @@ Pcl pcl; // NOLINT
 // `ThrullId` -----------------------------------------------------------------------------------------------
 
 enum ThrullId : u8 {
-  ID_NewGame = 1
+  ID_NewGame = 1,
+  ID_Music
 };
 
 // `MyApp` decl ---------------------------------------------------------------------------------------------
@@ -78,9 +80,13 @@ private:
 
   void onExit(wxCommandEvent& event);
 
+  void onMusic(wxCommandEvent& event);
+
   void onNewGame(wxCommandEvent& event);
 
   unique_ptr<wxTaskBarIcon> dockIcon_;
+  /// Before the panel, which uses it.
+  thrull::Audio audio_;
   thrull::GamePanel* gamePanel_ = nullptr;
 };
 
@@ -139,6 +145,8 @@ MyFrame::MyFrame() : wxFrame(
 
   auto* menuGame = new wxMenu;
   menuGame->Append(ID_NewGame, "&New Game\tCtrl+N", "Restart the level");
+  menuGame->AppendCheckItem(ID_Music, "&Music\tCtrl+M", "Play the background music");
+  menuGame->Check(ID_Music, audio_.musicEnabled());
   menuGame->AppendSeparator();
   menuGame->Append(wxID_EXIT, "E&xit", "Exit the game");
 
@@ -165,9 +173,10 @@ MyFrame::MyFrame() : wxFrame(
 
   Bind(wxEVT_MENU, &MyFrame::onAbout, this, wxID_ABOUT);
   Bind(wxEVT_MENU, &MyFrame::onExit, this, wxID_EXIT);
+  Bind(wxEVT_MENU, &MyFrame::onMusic, this, ID_Music);
   Bind(wxEVT_MENU, &MyFrame::onNewGame, this, ID_NewGame);
 
-  gamePanel_ = new thrull::GamePanel(this);
+  gamePanel_ = new thrull::GamePanel(this, audio_);
   auto* sizer = new wxBoxSizer(wxVERTICAL);
   sizer->Add(gamePanel_, 1, wxEXPAND);
   SetSizer(sizer);
@@ -196,6 +205,12 @@ MyFrame::onAbout([[maybe_unused]] wxCommandEvent& ev) {
 void
 MyFrame::onExit([[maybe_unused]] wxCommandEvent& ev) {
   Close(true);
+}
+
+void
+MyFrame::onMusic(wxCommandEvent& ev) {
+  audio_.setMusicEnabled(ev.IsChecked());
+  gamePanel_->start();
 }
 
 void

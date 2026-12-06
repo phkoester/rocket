@@ -95,6 +95,7 @@ Game::reset() {
   orbs.clear();
   particles.clear();
   sealed = true;
+  sounds.clear();
   shakeTime = 0;
   state = GameState::Playing;
   stateTime = 0;
@@ -229,6 +230,7 @@ void
 Game::hitEnemy(Enemy& enemy) {
   enemy.health -= 1;
   enemy.flashTime = 0.12;
+  sounds.push_back(Sound::Hit);
   enemy.lastSlashId = hero.slashId;
   enemy.stunTime = 0.25;
 
@@ -518,6 +520,7 @@ Game::updateHero(f64 dt, Input& input) {
     h.attackTime = ATTACK_TIME;
     h.attackCooldown = ATTACK_COOLDOWN;
     h.slashId += 1;
+    sounds.push_back(Sound::Swing);
   }
 
   // Grabbing a ladder
@@ -545,6 +548,9 @@ Game::updateHero(f64 dt, Input& input) {
       h.vel = { dir * RUN_SPEED, dir != 0 ? -JUMP_SPEED * 0.8 : 0.0 };
       h.canCutJump = true;
       h.longJump = false;
+      if (dir != 0) {
+        sounds.push_back(Sound::Jump);
+      }
     } else if (dir != 0) {
       h.climbing = false;
     } else {
@@ -603,6 +609,7 @@ Game::updateHero(f64 dt, Input& input) {
       h.coyoteTime = 0;
       h.jumpBufferTime = 0;
       h.onGround = false;
+      sounds.push_back(Sound::Jump);
       burst({ h.box.centerX(), h.box.bottom() }, 6, COLOR_DUST, 90, false, 200);
     }
   }

@@ -165,6 +165,14 @@ struct Banner {
   rocket::f64 time = 0;
 };
 
+// `Sound` --------------------------------------------------------------------------------------------------
+
+enum class Sound : rocket::u8 {
+  Jump,
+  Swing,
+  Hit
+};
+
 // `GameState` ----------------------------------------------------------------------------------------------
 
 enum class GameState : rocket::u8 {
@@ -209,6 +217,8 @@ struct Game {
   std::vector<Particle> particles;
   bool sealed = true;
   rocket::f64 shakeTime = 0;
+  /// The sounds to play, appended by `update`. The caller plays and clears them.
+  std::vector<Sound> sounds;
   GameState state = GameState::Playing;
   rocket::f64 stateTime = 0;
   rocket::f64 time = 0;

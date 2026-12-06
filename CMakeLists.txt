@@ -24,6 +24,7 @@ set(ROCKET_ICU_CMAKE_VERSION 0.1.6)
 set(ROCKET_ICU_CMAKE_ICU_VERSION 79.1)
 set(ROCKET_LIBARCHIVE_VERSION 3.8.11)
 set(ROCKET_LIBCBOR_VERSION 0.14.0)
+set(ROCKET_MINIAUDIO_VERSION 0.11.26)
 set(ROCKET_SCNLIB_VERSION 4b8a7400ce34208fa47b9abec492a6497a7ab48c) # `master` as of 2026-11-14
 set(ROCKET_WXWIDGETS_VERSION 3.3.4)
 
@@ -400,6 +401,22 @@ block()
   set(SANITIZE OFF)
   FetchContent_MakeAvailable(libcbor)
 endblock()
+
+# miniaudio; for the `thrull` experiment only ...............................................................
+
+if(ROCKET_GUI AND PROJECT_IS_TOP_LEVEL)
+  FetchContent_Declare(
+    miniaudio
+    GIT_REPOSITORY https://github.com/mackron/miniaudio.git
+    GIT_TAG        ${ROCKET_MINIAUDIO_VERSION}
+    GIT_PROGRESS   TRUE
+    # No such directory: only fetch the sources, which `src/experimental` compiles itself
+    SOURCE_SUBDIR  none
+    SYSTEM
+    EXCLUDE_FROM_ALL
+  )
+  FetchContent_MakeAvailable(miniaudio)
+endif()
 
 # scnlib ....................................................................................................
 
