@@ -8,7 +8,7 @@
 
 #include <wx/graphics.h>
 
-namespace guy::platformer {
+namespace thrull {
 
 // Functions ------------------------------------------------------------------------------------------------
 
@@ -20,6 +20,6 @@ namespace guy::platformer {
 /// @param gamepad whether a gamepad is attached, to show its controls instead of the keyboard's
 void render(wxGraphicsContext& gc, const Game& game, bool paused, bool gamepad);
 
-} // namespace guy::platformer
+} // namespace thrull
 
 // EOF

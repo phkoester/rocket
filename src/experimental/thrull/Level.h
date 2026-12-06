@@ -11,7 +11,7 @@
 #include <string_view>
 #include <vector>
 
-namespace guy::platformer {
+namespace thrull {
 
 // Constants ------------------------------------------------------------------------------------------------
 
@@ -78,6 +78,6 @@ struct Level {
 /// Makes the first level, *The Hollow Roots*.
 Level makeLevel1();
 
-} // namespace guy::platformer
+} // namespace thrull
 
 // EOF

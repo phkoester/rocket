@@ -10,8 +10,6 @@
 
 #include <rocket-gui/rocket-gui.h>
 
-#include "platformer-wxwidgets/PlatformerPanel.h"
-
 #include <fmt/ranges.h>
 
 #include <wx/aboutdlg.h>
@@ -219,8 +217,7 @@ enum GuyId : u8 {
   ID_Forward,
   ID_Something,
   ID_WxWidgets,
-  ID_Form,
-  ID_Platformer
+  ID_Form
 };
 
 // `MyApp` decl ---------------------------------------------------------------------------------------------
@@ -254,19 +251,13 @@ private:
 
   void onNavigated(wxWebViewEvent& event);
 
-  void onPlatformer(wxCommandEvent& event);
-
   void onScriptMessage(wxWebViewEvent& event);
 
   void onWxWidgets(wxCommandEvent& event);
 
-  /// Shows the web view in place of the platformer.
-  void showWebView();
-
   void updateHistoryButtons();
 
   unique_ptr<wxTaskBarIcon> dockIcon_;
-  guy::platformer::PlatformerPanel* platformer_ = nullptr;
   unique_ptr<ScriptBridge> scriptBridge_;
   unique_ptr<MyTaskBarIcon> taskBarIcon_;
   wxWebView* webView_ = nullptr;
@@ -355,8 +346,6 @@ MyFrame::MyFrame() : wxFrame(
   menuGo->AppendSeparator();
   menuGo->Append(ID_WxWidgets, "&wxWidgets", "Load the wxWidgets website");
   menuGo->Append(ID_Form, "F&orm", "Show a form");
-  menuGo->AppendSeparator();
-  menuGo->Append(ID_Platformer, "&Platformer (wxWidgets)", "Play a platformer drawn with wxWidgets");
 
   auto* menuHelp = new wxMenu;
   menuHelp->Append(wxID_ABOUT, "&About", "About the application");
@@ -386,7 +375,6 @@ MyFrame::MyFrame() : wxFrame(
   Bind(wxEVT_MENU, &MyFrame::onExit, this, wxID_EXIT);
 
   Bind(wxEVT_MENU, &MyFrame::onHello, this, ID_Hello);
-  Bind(wxEVT_MENU, &MyFrame::onPlatformer, this, ID_Platformer);
 
   webView_ = wxWebView::New(this, wxID_ANY, "https://wxwidgets.org");
   if (webView_ == nullptr) {
@@ -461,7 +449,6 @@ MyFrame::onAbout([[maybe_unused]] wxCommandEvent& ev) {
 
 void
 MyFrame::onBack([[maybe_unused]] wxCommandEvent& ev) {
-  showWebView();
   if (webView_->CanGoBack()) {
     webView_->GoBack();
   }
@@ -474,13 +461,11 @@ MyFrame::onExit([[maybe_unused]] wxCommandEvent& ev) {
 
 void
 MyFrame::onForm([[maybe_unused]] wxCommandEvent& ev) {
-  showWebView();
   webView_->SetPage(FORM_HTML, "");
 }
 
 void
 MyFrame::onForward([[maybe_unused]] wxCommandEvent& ev) {
-  showWebView();
   if (webView_->CanGoForward()) {
     webView_->GoForward();
   }
@@ -494,27 +479,6 @@ MyFrame::onHello([[maybe_unused]] wxCommandEvent& ev) {
 void
 MyFrame::onNavigated([[maybe_unused]] wxWebViewEvent& ev) {
   updateHistoryButtons();
-}
-
-void
-MyFrame::onPlatformer([[maybe_unused]] wxCommandEvent& ev) {
-  if (platformer_ == nullptr) {
-    platformer_ = new guy::platformer::PlatformerPanel(this);
-    wxSizer* sizer = GetSizer();
-    if (sizer == nullptr) {
-      // Without a web view, the frame has no sizer yet
-      sizer = new wxBoxSizer(wxVERTICAL);
-      SetSizer(sizer);
-    }
-    sizer->Add(platformer_, 1, wxEXPAND);
-  }
-  if (webView_ != nullptr) {
-    webView_->Hide();
-  }
-  platformer_->Show();
-  Layout();
-  platformer_->start();
-  SetStatusText("Arrows or left stick: move and climb · Space or A: jump · Ctrl or X: strike · Esc: pause");
 }
 
 void
@@ -534,20 +498,7 @@ MyFrame::onScriptMessage(wxWebViewEvent& ev) {
 
 void
 MyFrame::onWxWidgets([[maybe_unused]] wxCommandEvent& ev) {
-  showWebView();
   webView_->LoadURL("https://wxwidgets.org");
-}
-
-void
-MyFrame::showWebView() {
-  if (platformer_ == nullptr || not platformer_->IsShown()) {
-    return;
-  }
-  platformer_->stop();
-  platformer_->Hide();
-  webView_->Show();
-  Layout();
-  SetStatusText("");
 }
 
 void

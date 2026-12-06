@@ -11,7 +11,7 @@
 
 class wxJoystick;
 
-namespace guy::platformer {
+namespace thrull {
 
 // `GamepadState` -------------------------------------------------------------------------------------------
 
@@ -51,6 +51,6 @@ private:
   std::chrono::steady_clock::time_point nextScan_;
 };
 
-} // namespace guy::platformer
+} // namespace thrull
 
 // EOF

@@ -5,14 +5,7 @@
 # guy .......................................................................................................
 
 if(ROCKET_GUI)
-  gaiaAddExecutable(guy
-    guy/main.cc
-    guy/platformer-wxwidgets/Game.cc
-    guy/platformer-wxwidgets/Gamepad.cc
-    guy/platformer-wxwidgets/Level.cc
-    guy/platformer-wxwidgets/PlatformerPanel.cc
-    guy/platformer-wxwidgets/Renderer.cc
-  )
+  gaiaAddExecutable(guy guy/main.cc)
   target_link_libraries(guy PRIVATE Rocket::rocket-gui)
   if (GAIA_OS_WINDOWS)
     target_link_options(guy PRIVATE /subsystem:windows)
@@ -41,6 +34,47 @@ if(ROCKET_GUI)
   )
 
   target_sources(guy PRIVATE ${resource_cc})
+endif()
+
+# thrull ....................................................................................................
+
+if(ROCKET_GUI)
+  gaiaAddExecutable(thrull
+    thrull/Game.cc
+    thrull/GamePanel.cc
+    thrull/Gamepad.cc
+    thrull/Level.cc
+    thrull/main.cc
+    thrull/Renderer.cc
+  )
+  target_link_libraries(thrull PRIVATE Rocket::rocket-gui)
+  if (GAIA_OS_WINDOWS)
+    target_link_options(thrull PRIVATE /subsystem:windows)
+  endif()
+
+  set(xrc_files ${CMAKE_CURRENT_SOURCE_DIR}/thrull/resource.xrc)
+  # `loadSvg` looks the SVGs up under the name `resource.cc`, so the output gets a directory of its own,
+  # apart from that of `guy`
+  gaiaIsMultiConfig(isMultiConfig)
+  if(isMultiConfig)
+    set(resource_dir ${CMAKE_CURRENT_BINARY_DIR}/thrull/$<CONFIG>)
+  else()
+    set(resource_dir ${CMAKE_CURRENT_BINARY_DIR}/thrull)
+  endif()
+  set(resource_cc ${resource_dir}/resource.cc)
+  set(wxrc $<TARGET_FILE:wxrc>)
+
+  add_custom_command(
+    OUTPUT ${resource_cc}
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${resource_dir}
+    COMMAND ${wxrc} -c -o ${resource_cc} ${xrc_files}
+    DEPENDS ${xrc_files}
+            ${CMAKE_CURRENT_SOURCE_DIR}/thrull/logo.svg
+            wxrc
+    COMMENT "Compiling XRC resources"
+  )
+
+  target_sources(thrull PRIVATE ${resource_cc})
 endif()
 
 # toy .......................................................................................................

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 280">
+  <!-- The horned helmet and the beard of Thrull's dwarf. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#12385a"/>
+      <stop offset="1" stop-color="#050a14"/>
+    </linearGradient>
+    <linearGradient id="iron" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c3ccd8"/>
+      <stop offset="1" stop-color="#6b7585"/>
+    </linearGradient>
+    <linearGradient id="beard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e98a3a"/>
+      <stop offset="1" stop-color="#b85a1c"/>
+    </linearGradient>
+  </defs>
+  <rect width="280" height="280" rx="64" fill="url(#sky)"/>
+  <path fill="#eee3c8" d="M88 118 Q40 112 44 52 Q62 96 100 98 Z"/>
+  <path fill="#eee3c8" d="M192 118 Q240 112 236 52 Q218 96 180 98 Z"/>
+  <circle cx="140" cy="146" r="46" fill="#e8b48f"/>
+  <path fill="url(#beard)" d="M92 150 L188 150 Q200 196 168 226 Q150 246 140 250 Q130 246 112 226 Q80 196 92 150 Z"/>
+  <circle cx="140" cy="152" r="13" fill="#d18f6a"/>
+  <circle cx="116" cy="134" r="6" fill="#1a1010"/>
+  <circle cx="164" cy="134" r="6" fill="#1a1010"/>
+  <path fill="url(#iron)" d="M78 126 A62 62 0 0 1 202 126 Z"/>
+  <rect x="70" y="118" width="140" height="16" rx="8" fill="#8a94a4"/>
+</svg>

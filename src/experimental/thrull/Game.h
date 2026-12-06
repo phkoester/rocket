@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-namespace guy::platformer {
+namespace thrull {
 
 // Constants ------------------------------------------------------------------------------------------------
 
@@ -91,6 +91,8 @@ struct Hero {
   rocket::f64 invulnerableTime = 0;
   rocket::f64 jumpBufferTime = 0;
   rocket::f64 landSquash = 0;
+  /// Whether the hero is in the air after a running jump, which carries him farther.
+  bool longJump = false;
   rocket::i32 maxHealth = 5;
   bool onGround = false;
   rocket::i32 orbs = 0;
@@ -251,6 +253,6 @@ private:
   std::mt19937 rng_ { 4711 };
 };
 
-} // namespace guy::platformer
+} // namespace thrull
 
 // EOF

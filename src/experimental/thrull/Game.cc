@@ -10,7 +10,7 @@
 using namespace rocket;
 using namespace std;
 
-namespace guy::platformer {
+namespace thrull {
 
 namespace {
 
@@ -31,6 +31,8 @@ constexpr f64 INVULNERABLE_TIME = 1.2;
 constexpr f64 JUMP_BUFFER_TIME = 0.12;
 constexpr f64 JUMP_CUT_SPEED = 220;
 constexpr f64 JUMP_SPEED = 640;
+/// How much faster than running the hero moves sideways after a running jump.
+constexpr f64 LONG_JUMP_FACTOR = 1.35;
 constexpr f64 MAX_FALL_SPEED = 820;
 constexpr f64 RUN_SPEED = 210;
 
@@ -275,6 +277,7 @@ Game::hurtHero(f64 fromX) {
   }
   hero.health -= 1;
   hero.climbing = false;
+  hero.longJump = false;
   hero.attackTime = 0;
   shakeTime = max(shakeTime, 0.3);
   const Vec2 center { hero.box.centerX(), hero.box.centerY() };
@@ -524,6 +527,7 @@ Game::updateHero(f64 dt, Input& input) {
     const bool ladderBelow = h.onGround && tileAt(cx, h.box.bottom() + 1) == Tile::Ladder;
     if ((input.up && ladderHere) || (input.down && (ladderHere || ladderBelow))) {
       h.climbing = true;
+      h.longJump = false;
       h.vel = {};
       h.attackTime = 0;
       h.box.x = cell(cx) * TILE_SIZE + (TILE_SIZE - h.box.w) / 2;
@@ -540,6 +544,7 @@ Game::updateHero(f64 dt, Input& input) {
       h.jumpBufferTime = 0;
       h.vel = { dir * RUN_SPEED, dir != 0 ? -JUMP_SPEED * 0.8 : 0.0 };
       h.canCutJump = true;
+      h.longJump = false;
     } else if (dir != 0) {
       h.climbing = false;
     } else {
@@ -568,7 +573,8 @@ Game::updateHero(f64 dt, Input& input) {
 
   // Running
   if (control) {
-    h.vel.x = approach(h.vel.x, dir * RUN_SPEED, (h.onGround ? GROUND_ACCEL : AIR_ACCEL) * dt);
+    const f64 speed = h.longJump ? RUN_SPEED * LONG_JUMP_FACTOR : RUN_SPEED;
+    h.vel.x = approach(h.vel.x, dir * speed, (h.onGround ? GROUND_ACCEL : AIR_ACCEL) * dt);
   } else {
     h.vel.x = approach(h.vel.x, 0, 600 * dt);
   }
@@ -589,6 +595,11 @@ Game::updateHero(f64 dt, Input& input) {
     } else if (h.coyoteTime > 0) {
       h.vel.y = -JUMP_SPEED;
       h.canCutJump = true;
+      // Jumping while running carries the hero farther, over three thorns in a row, say
+      h.longJump = dir != 0;
+      if (h.longJump) {
+        h.vel.x = dir * RUN_SPEED * LONG_JUMP_FACTOR;
+      }
       h.coyoteTime = 0;
       h.jumpBufferTime = 0;
       h.onGround = false;
@@ -611,6 +622,9 @@ Game::updateHero(f64 dt, Input& input) {
   const f64 fallSpeed = h.vel.y;
   const bool blocked = moveY(h.box, h.vel.y * dt, h.dropThroughTime > 0);
   h.onGround = blocked && fallSpeed > 0;
+  if (h.onGround) {
+    h.longJump = false;
+  }
   if (blocked) {
     if (h.onGround && not wasOnGround && fallSpeed > 350) {
       h.landSquash = 0.12;
@@ -746,6 +760,6 @@ Game::updatePickups(f64 dt, const Input& input) {
   }
 }
 
-} // namespace guy::platformer
+} // namespace thrull
 
 // EOF

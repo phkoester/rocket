@@ -9,7 +9,7 @@
 using namespace rocket;
 using namespace std;
 
-namespace guy::platformer {
+namespace thrull {
 
 namespace {
 
@@ -79,6 +79,6 @@ Gamepad::scan() {
   }
 }
 
-} // namespace guy::platformer
+} // namespace thrull
 
 // EOF

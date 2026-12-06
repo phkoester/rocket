@@ -16,7 +16,7 @@
 using namespace rocket;
 using namespace std;
 
-namespace guy::platformer {
+namespace thrull {
 
 namespace {
 
@@ -913,6 +913,6 @@ render(wxGraphicsContext& gc, const Game& game, bool paused, bool gamepad) {
   drawOverlays(scene, paused);
 }
 
-} // namespace guy::platformer
+} // namespace thrull
 
 // EOF

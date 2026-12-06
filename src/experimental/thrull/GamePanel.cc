@@ -1,6 +1,6 @@
-// PlatformerPanel.cc
+// GamePanel.cc
 
-#include "PlatformerPanel.h"
+#include "GamePanel.h"
 
 #include "Renderer.h"
 
@@ -13,7 +13,7 @@
 using namespace rocket;
 using namespace std;
 
-namespace guy::platformer {
+namespace thrull {
 
 namespace {
 
@@ -34,9 +34,9 @@ constexpr int TIMER_INTERVAL = 15;
 
 } // namespace
 
-// `PlatformerPanel` ----------------------------------------------------------------------------------------
+// `GamePanel` ----------------------------------------------------------------------------------------------
 
-PlatformerPanel::PlatformerPanel(wxWindow* parent) :
+GamePanel::GamePanel(wxWindow* parent) :
   wxPanel(
     parent,
     wxID_ANY,
@@ -47,17 +47,23 @@ PlatformerPanel::PlatformerPanel(wxWindow* parent) :
   timer_(this) {
   SetBackgroundStyle(wxBG_STYLE_PAINT);
 
-  Bind(wxEVT_KEY_DOWN, &PlatformerPanel::onKeyDown, this);
-  Bind(wxEVT_KEY_UP, &PlatformerPanel::onKeyUp, this);
-  Bind(wxEVT_KILL_FOCUS, &PlatformerPanel::onKillFocus, this);
-  Bind(wxEVT_LEFT_DOWN, &PlatformerPanel::onLeftDown, this);
-  Bind(wxEVT_PAINT, &PlatformerPanel::onPaint, this);
-  Bind(wxEVT_SET_FOCUS, &PlatformerPanel::onSetFocus, this);
-  Bind(wxEVT_TIMER, &PlatformerPanel::onTimer, this, timer_.GetId());
+  Bind(wxEVT_KEY_DOWN, &GamePanel::onKeyDown, this);
+  Bind(wxEVT_KEY_UP, &GamePanel::onKeyUp, this);
+  Bind(wxEVT_KILL_FOCUS, &GamePanel::onKillFocus, this);
+  Bind(wxEVT_LEFT_DOWN, &GamePanel::onLeftDown, this);
+  Bind(wxEVT_PAINT, &GamePanel::onPaint, this);
+  Bind(wxEVT_SET_FOCUS, &GamePanel::onSetFocus, this);
+  Bind(wxEVT_TIMER, &GamePanel::onTimer, this, timer_.GetId());
 }
 
 void
-PlatformerPanel::start() {
+GamePanel::restart() {
+  game_.reset();
+  Refresh(false);
+}
+
+void
+GamePanel::start() {
   paused_ = false;
   accumulator_ = 0;
   lastTick_ = chrono::steady_clock::now();
@@ -68,7 +74,7 @@ PlatformerPanel::start() {
 }
 
 void
-PlatformerPanel::stop() {
+GamePanel::stop() {
   timer_.Stop();
   input_ = {};
   keys_ = {};
@@ -77,7 +83,7 @@ PlatformerPanel::stop() {
 // Private ..................................................................................................
 
 void
-PlatformerPanel::onKeyDown(wxKeyEvent& ev) {
+GamePanel::onKeyDown(wxKeyEvent& ev) {
   if (ev.GetKeyCode() == WXK_ESCAPE) {
     paused_ = not paused_;
     Refresh(false);
@@ -89,14 +95,14 @@ PlatformerPanel::onKeyDown(wxKeyEvent& ev) {
 }
 
 void
-PlatformerPanel::onKeyUp(wxKeyEvent& ev) {
+GamePanel::onKeyUp(wxKeyEvent& ev) {
   if (not setKey(ev, false)) {
     ev.Skip();
   }
 }
 
 void
-PlatformerPanel::onKillFocus(wxFocusEvent& ev) {
+GamePanel::onKillFocus(wxFocusEvent& ev) {
   // Key-up events go elsewhere now: forget the held keys rather than have them stick
   input_ = {};
   keys_ = {};
@@ -106,14 +112,14 @@ PlatformerPanel::onKillFocus(wxFocusEvent& ev) {
 }
 
 void
-PlatformerPanel::onLeftDown(wxMouseEvent& ev) {
+GamePanel::onLeftDown(wxMouseEvent& ev) {
   SetFocus();
   paused_ = false;
   ev.Skip();
 }
 
 void
-PlatformerPanel::onPaint([[maybe_unused]] wxPaintEvent& ev) {
+GamePanel::onPaint([[maybe_unused]] wxPaintEvent& ev) {
   wxAutoBufferedPaintDC dc(this);
   const unique_ptr<wxGraphicsContext> gc(wxGraphicsContext::CreateFromUnknownDC(dc));
   if (gc == nullptr) {
@@ -125,7 +131,7 @@ PlatformerPanel::onPaint([[maybe_unused]] wxPaintEvent& ev) {
 }
 
 void
-PlatformerPanel::onSetFocus(wxFocusEvent& ev) {
+GamePanel::onSetFocus(wxFocusEvent& ev) {
   paused_ = false;
   lastTick_ = chrono::steady_clock::now();
   Refresh(false);
@@ -133,7 +139,7 @@ PlatformerPanel::onSetFocus(wxFocusEvent& ev) {
 }
 
 void
-PlatformerPanel::onTimer([[maybe_unused]] wxTimerEvent& ev) {
+GamePanel::onTimer([[maybe_unused]] wxTimerEvent& ev) {
   const auto now = chrono::steady_clock::now();
   const f64 elapsed = chrono::duration<f64>(now - lastTick_).count();
   lastTick_ = now;
@@ -158,7 +164,7 @@ PlatformerPanel::onTimer([[maybe_unused]] wxTimerEvent& ev) {
 }
 
 bool
-PlatformerPanel::setKey(wxKeyEvent& ev, bool down) {
+GamePanel::setKey(wxKeyEvent& ev, bool down) {
   const int code = ev.GetKeyCode();
   // On macOS, `WXK_CONTROL` is the Command key and `WXK_RAW_CONTROL` the Control key. Elsewhere, they are
   // equal
@@ -197,7 +203,7 @@ PlatformerPanel::setKey(wxKeyEvent& ev, bool down) {
 }
 
 void
-PlatformerPanel::updateInput() {
+GamePanel::updateInput() {
   const GamepadState pad = gamepad_.poll();
   // A also confirms, so that the game can be replayed without the keyboard
   if (pad.a && not gamepadState_.a) {
@@ -219,6 +225,6 @@ PlatformerPanel::updateInput() {
   input_.up = keys_.up || pad.stickY < -STICK_THRESHOLD_Y;
 }
 
-} // namespace guy::platformer
+} // namespace thrull
 
 // EOF

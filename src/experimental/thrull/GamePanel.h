@@ -1,4 +1,4 @@
-// PlatformerPanel.h
+// GamePanel.h
 //
 // A panel that runs the platformer: it drives the game with a timer, feeds it keyboard and gamepad input and
 // paints it.
@@ -13,12 +13,15 @@
 
 #include <chrono>
 
-namespace guy::platformer {
+namespace thrull {
 
-// `PlatformerPanel` ----------------------------------------------------------------------------------------
+// `GamePanel` ----------------------------------------------------------------------------------------------
 
-struct PlatformerPanel : wxPanel {
-  explicit PlatformerPanel(wxWindow* parent);
+struct GamePanel : wxPanel {
+  explicit GamePanel(wxWindow* parent);
+
+  /// Restarts the level.
+  void restart();
 
   /// Starts or resumes the game and takes the keyboard focus.
   void start();
@@ -69,6 +72,6 @@ private:
   wxTimer timer_;
 };
 
-} // namespace guy::platformer
+} // namespace thrull
 
 // EOF

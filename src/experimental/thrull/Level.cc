@@ -11,7 +11,7 @@
 using namespace rocket;
 using namespace std;
 
-namespace guy::platformer {
+namespace thrull {
 
 // `Level` --------------------------------------------------------------------------------------------------
 
@@ -109,6 +109,6 @@ makeLevel1() {
   return Level::parse("The Hollow Roots", LINES);
 }
 
-} // namespace guy::platformer
+} // namespace thrull
 
 // EOF
