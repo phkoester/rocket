@@ -5,7 +5,14 @@
 # guy .......................................................................................................
 
 if(ROCKET_GUI)
-  gaiaAddExecutable(guy guy/main.cc)
+  gaiaAddExecutable(guy
+    guy/main.cc
+    guy/platformer-wxwidgets/Game.cc
+    guy/platformer-wxwidgets/Gamepad.cc
+    guy/platformer-wxwidgets/Level.cc
+    guy/platformer-wxwidgets/PlatformerPanel.cc
+    guy/platformer-wxwidgets/Renderer.cc
+  )
   target_link_libraries(guy PRIVATE Rocket::rocket-gui)
   if (GAIA_OS_WINDOWS)
     target_link_options(guy PRIVATE /subsystem:windows)
